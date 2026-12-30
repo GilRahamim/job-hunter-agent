@@ -20,3 +20,6 @@ users/
 graphify-out/cache/
 # graphify JSON (graph, manifest, cost, labels): rebuilt by /graphify, kept local
 graphify-out/**/*.json
+
+# exported personal data (python -m jobhunter.transfer export)
+job-hunter-transfer-*.zip*

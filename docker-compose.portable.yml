@@ -1,0 +1,28 @@
+# Run Job Hunter on a computer that has only Docker: nothing to build, no Python, no source code.
+# `python -m jobhunter.transfer export` puts this file in the zip as docker-compose.yml, next to config.yaml
+# and your data. Steps: docs/SECOND_COMPUTER.md (START_HERE.md in the zip).
+name: job-hunter
+
+services:
+  app:
+    image: ghcr.io/gilrahamim/job-hunter-agent:latest   # published by CI from master; update: docker compose pull
+    platform: linux/amd64                    # the only one CI builds; an Apple Silicon Mac emulates it
+    ports:
+      - "127.0.0.1:8501:8501"
+    env_file:
+      - path: .env                           # API keys, optional; never in the zip
+        required: false
+    environment:
+      - JOBHUNTER_CONFIG=config.docker.lmstudio.yaml   # LM Studio on this computer, if there is one
+    volumes:
+      - cv:/app/cv                           # named volumes: SQLite's WAL mode is unreliable on a Windows folder
+      - data:/app/data
+      - users:/app/users
+      - ./config.yaml:/app/config.yaml:ro    # edit the settings here; no rebuild
+      - .:/transfer                          # this folder, for transfer import / export
+    restart: unless-stopped
+
+volumes:
+  cv:
+  data:
+  users:

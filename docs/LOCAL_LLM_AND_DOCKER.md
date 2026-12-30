@@ -130,6 +130,9 @@ in the shell that runs compose, which passes them in: PowerShell `$env:MAX_LEN="
 
 ## 2. Docker (demo / portfolio)
 
+To use the app on a second computer with your own data, see [`SECOND_COMPUTER.md`](SECOND_COMPUTER.md)
+(published image, nothing to build).
+
 ```bash
 docker compose up --build           # http://localhost:8501
 ```
@@ -155,13 +158,15 @@ The same one-GPU rule applies: stop the `vllm` service before an agent run.
 Not available inside the container: opening Claude Code from the dashboard ("prepare with Claude" still
 writes the brief to download), and Windows desktop notifications.
 
-CI builds the image and checks that the dashboard answers (`.github/workflows/tests.yml`, job `docker`).
+CI builds the image and checks that the dashboard answers (`.github/workflows/tests.yml`, job `docker`);
+on `master` it then publishes it to `ghcr.io/gilrahamim/job-hunter-agent` (job `publish`).
 
 | File | What |
 |---|---|
 | `Dockerfile` | Python 3.11 slim, non-root user, health check on Streamlit's `/_stcore/health` |
 | `.dockerignore` | keeps `.env`, `cv/`, `data/`, `users/` and the tests out of the image |
 | `docker-compose.yml` | the app: port 8501 on localhost, `./cv` mounted, `data` / `users` volumes |
+| `docker-compose.portable.yml` | second computer: the image CI publishes to GHCR, all data in volumes |
 | `docker-compose.vllm.yml` | adds the `vllm` service (GPU) and points the app at it |
 | `config.vllm.yaml` / `config.docker.yaml` | the vLLM settings / the server's address inside compose |
 | `config.docker.lmstudio.yaml` | without vLLM: LM Studio on the host, as seen from the container |

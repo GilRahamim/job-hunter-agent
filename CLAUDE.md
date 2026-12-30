@@ -34,6 +34,7 @@ config.yaml          user-editable settings (queries, filters, LLM)
 config.vllm.yaml     opt-in overlay (set aside): local vLLM scorer, agent on LM Studio (JOBHUNTER_CONFIG in .env); default = LM Studio for everything
 config.docker*.yaml  compose addresses (docker.lmstudio = LM Studio on the host, docker = with vLLM)
 Dockerfile, docker-compose.yml, docker-compose.vllm.yml   demo / portfolio container (+ optional vLLM service)
+docker-compose.portable.yml   second computer: runs the image CI publishes to GHCR (docs/SECOND_COMPUTER.md)
 companies.yaml       company career boards (Greenhouse/Lever/Ashby/SmartRecruiters slugs)
 .env                 API keys (never commit)
 cv/                  the owner's CV (newest file wins)
@@ -43,6 +44,7 @@ jobhunter/
   config.py models.py db.py llm.py cv.py filters.py matcher.py prompts.py agent.py
   dedupe.py runlock.py stop.py notify.py skills.py
   users.py personalize.py      people added from the dashboard; settings derived from their CV
+  transfer.py                  personal data -> one zip for another computer, and back
   handoff.py                   one job -> brief for Claude Code / claude.ai (subscription), md -> docx
   collectors/  base.py  ats.py  jobspy_source.py  remote_boards.py  serpapi.py  techmap.py  getro.py
                details.py (missing descriptions)  __init__.py (registry)
@@ -70,6 +72,7 @@ python run_agent.py --check-companies                   # validate companies.yam
 python run_agent.py --agent --goal 5 --dry-run          # tool-using agent loop (jobhunter/agent_loop/)
 python run_agent.py --user dana                         # run for a person added in the dashboard
 python -m jobhunter.handoff --list | <job_id> [--launch] # brief for Claude (subscription)
+python -m jobhunter.transfer export | import <zip>       # move CV, jobs, users to another computer
 streamlit run dashboard.py
 docker compose up --build           # the same app in a container (demo); + -f docker-compose.vllm.yml for vLLM
 pytest -q                           # also runs in CI on every push: .github/workflows/tests.yml

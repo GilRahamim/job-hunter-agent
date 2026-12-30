@@ -59,7 +59,7 @@ pip install -r requirements.txt          # requirements-dev.txt adds pytest and 
 2. Optional, to use an LLM: copy `.env.example` to `.env` and add your key (for example `ANTHROPIC_API_KEY=...`). Set the provider and model under `llm:` in `config.yaml`.
 3. Click **"בואו נמצא את המשרה הבאה"** in the sidebar, or run `python run_agent.py --no-llm` for a free first run.
 
-With Docker instead: `docker compose up --build`, then open http://localhost:8501 (your CV goes in `./cv`).
+With Docker instead: `docker compose up --build`, then open http://localhost:8501 (your CV goes in `./cv`). To run it on a second computer with only Docker installed, from the published image and with your jobs and CV: [`docs/SECOND_COMPUTER.md`](docs/SECOND_COMPUTER.md).
 
 By default one local model in LM Studio (Qwen3.8 27B) scores jobs and runs the smart agent, free per call; Claude Haiku is the API alternative in `config.yaml`. An optional vLLM scorer (Qwen3-14B on 16 GB) is in [`docs/LOCAL_LLM_AND_DOCKER.md`](docs/LOCAL_LLM_AND_DOCKER.md), turned on with one line in `.env`.
 
