@@ -361,7 +361,7 @@ llm:
   # Claude Haiku instead (API cost, frees the GPU):  provider: anthropic, model: claude-haiku-5-5, max_workers: 6
   provider: openai
   base_url: http://127.0.0.1:1234/v1   # not "localhost": on Windows it tries IPv6 first (+2s per call)
-  model: qwen/qwen3.8-27b   # alt: openai/gpt-oss-20b
+  model: qwen/qwen4-35b-a3b   # alt: openai/gpt-oss-20b
   max_tokens: 8000          # Qwen thinks first; 4096 cut off profile extraction
   temperature: 0
   max_workers: 4            # LM Studio's parallel requests per loaded model (default 4)

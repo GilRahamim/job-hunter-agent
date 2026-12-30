@@ -8,7 +8,7 @@ Two independent, optional setups:
   owner's Windows PC stays `streamlit run dashboard.py`.
 
 Nothing changes until you turn one on. The default is LM Studio for everything: one loaded model
-(Qwen3.8 27B) scores the regular search with thinking off (`llm.extra_body: {reasoning_effort: none}`)
+(Qwen4 35B-A3B) scores the regular search with thinking off (`llm.extra_body: {reasoning_effort: none}`)
 and runs the smart agent with thinking on. Claude Haiku is the alternative in a comment in `config.yaml`.
 
 **Status of the vLLM split (2026-10-25): set aside.** It was tried 2026-10-22..25. Switching the one GPU
@@ -23,12 +23,12 @@ scores bunched up (11 of the top 15 at exactly 75). It stays here as a working, 
 
 | Setting | `config.yaml` (default) | with `config.vllm.yaml` |
 |---|---|---|
-| scorer (`llm`) | LM Studio, Qwen3.8 27B, thinking off | `qwen3-local` on vLLM, thinking off (JSON answer only) |
+| scorer (`llm`) | LM Studio, Qwen4 35B-A3B, thinking off | `qwen3-local` on vLLM, thinking off (JSON answer only) |
 | requests at once (`llm.max_workers`) | 4 | 16 (vLLM batches them on the GPU) |
 | jobs scored per run (`matching.llm_top_n`) | 40 | 200 |
 | lowest pre-score sent to the LLM (`min_prescore_for_llm`) | 15 | 10 |
-| smart agent (`agent.llm`) | LM Studio, Qwen3.8 27B (the `llm` block, thinking on) | unchanged (named in the overlay) |
-| who scores the agent's picks (`agent.scorer`) | `main` (the same 27B) | `agent` (the 27B itself) |
+| smart agent (`agent.llm`) | LM Studio, Qwen4 35B-A3B (the `llm` block, thinking on) | unchanged (named in the overlay) |
+| who scores the agent's picks (`agent.scorer`) | `main` (the same model) | `agent` (the agent model itself) |
 
 Why the split: scoring is many short, parallel requests with a fixed rubric, where vLLM's batching pays
 off and a 14B model is enough. The agent is one long conversation that plans searches, where model
@@ -43,10 +43,10 @@ A 16 GB card cannot hold both servers, so switch between them:
 | Run | vLLM | LM Studio |
 |---|---|---|
 | regular search (`python run_agent.py`, dashboard button) | running | model unloaded (`lms unload --all`) |
-| smart agent (`--agent`, dashboard toggle) | stopped (Ctrl+C, or `docker compose ... stop vllm`) | 27B loaded |
+| smart agent (`--agent`, dashboard toggle) | stopped (Ctrl+C, or `docker compose ... stop vllm`) | its model loaded |
 
-During an agent run the 27B scores the jobs it saves (`agent.scorer: agent`), so nothing calls vLLM.
-Those jobs get `scored_by = agent:qwen/qwen3.8-27b`, regular ones `llm:qwen3-local`: two models, two
+During an agent run the agent model scores the jobs it saves (`agent.scorer: agent`), so nothing calls vLLM.
+Those jobs get `scored_by = agent:qwen/qwen4-35b-a3b`, regular ones `llm:qwen3-local`: two models, two
 scales; compare them with `scripts/agent_report.py`. If vLLM is down during a regular run, scoring
 fails per job (logged) and those jobs keep their heuristic score until the next run with it up.
 
@@ -97,8 +97,8 @@ is in them. It applies to the CLI and the dashboard (restart the dashboard after
 ```bash
 curl http://127.0.0.1:8000/v1/models                    # lists "qwen3-local"
 python run_agent.py --sources remotive --limit 20       # log: "llm: scoring N of M jobs", no errors
-# stop vLLM, load the 27B in LM Studio, then:
-python run_agent.py --agent --goal 3 --dry-run          # log: "agent: qwen/qwen3.8-27b, scorer: qwen/qwen3.8-27b"
+# stop vLLM, load the model in LM Studio, then:
+python run_agent.py --agent --goal 3 --dry-run          # log: "agent: qwen/qwen4-35b-a3b, scorer: qwen/qwen4-35b-a3b"
 ```
 
 The dashboard's smart-agent toggle checks LM Studio (the agent's server), not vLLM, and warns when it
@@ -106,8 +106,8 @@ does not answer.
 
 ### Scores on a new scale
 
-The 14B does not score like the 27B. `scored_by` records the model (`llm:qwen3-local` for
-regular runs, `agent:qwen/qwen3.8-27b` for agent picks), so after a few runs and some statuses in the
+The 14B does not score like the LM Studio model. `scored_by` records the model (`llm:qwen3-local` for
+regular runs, `agent:qwen/qwen4-35b-a3b` for agent picks), so after a few runs and some statuses in the
 dashboard compare them: `python scripts/agent_report.py --since <first vLLM day>`. If local scores run
 high or low, adjust `agent.min_match_score` and `notify.min_score` in `config.vllm.yaml`.
 

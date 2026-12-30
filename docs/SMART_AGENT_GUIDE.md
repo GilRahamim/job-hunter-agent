@@ -41,7 +41,7 @@ dismissed = not relevant.
 
 | Setting | Default | Meaning |
 |---|---|---|
-| `scorer` | `main` | who scores saved jobs: `main` = the `llm:` section (LM Studio's 27B now, thinking off: same scale as the regular search, free); `agent` = the agent's own model (the same 27B, thinking on). `main` falls back to the agent's model if `llm` is off |
+| `scorer` | `main` | who scores saved jobs: `main` = the `llm:` section (LM Studio's model, thinking off: same scale as the regular search, free); `agent` = the agent's own model (the same model, thinking on). `main` falls back to the agent's model if `llm` is off |
 | `memory_runs` | `5` | how many past agent runs the memory looks at; `0` = off |
 | `dry_group_searches` | `3` | a group searched this many times in those runs without one strong match is DRY (1 search per run); `0` = off |
 
